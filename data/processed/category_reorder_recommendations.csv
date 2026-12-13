@@ -1,0 +1,6 @@
+product_category,best_model,test_WAPE_pct,avg_daily_hist_last30d,avg_daily_forecast_next30d,total_forecast_30d,recommended_safety_stock,recommended_reorder_point_2d_lead
+Coffee,Ridge Regression,9.65,714.8,731.9,21958.0,168,1631
+Tea,Ridge Regression,7.99,546.7,566.9,17007.0,121,1255
+Bakery,Ridge Regression,8.08,181.0,206.4,6193.0,44,457
+Drinking Chocolate,Ridge Regression,12.38,137.4,137.6,4129.0,47,322
+Flavours,Ridge Regression,48.94,83.7,81.3,2439.0,104,266

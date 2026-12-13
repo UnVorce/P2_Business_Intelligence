@@ -1,0 +1,151 @@
+date,product_category,forecast_total_qty,model_used
+2023-07-01,Coffee,827.75,Ridge Regression
+2023-07-02,Coffee,784.32,Ridge Regression
+2023-07-03,Coffee,792.66,Ridge Regression
+2023-07-04,Coffee,782.91,Ridge Regression
+2023-07-05,Coffee,756.71,Ridge Regression
+2023-07-06,Coffee,756.19,Ridge Regression
+2023-07-07,Coffee,759.64,Ridge Regression
+2023-07-08,Coffee,742.86,Ridge Regression
+2023-07-09,Coffee,728.39,Ridge Regression
+2023-07-10,Coffee,740.06,Ridge Regression
+2023-07-11,Coffee,728.16,Ridge Regression
+2023-07-12,Coffee,702.05,Ridge Regression
+2023-07-13,Coffee,702.74,Ridge Regression
+2023-07-14,Coffee,712.72,Ridge Regression
+2023-07-15,Coffee,718.68,Ridge Regression
+2023-07-16,Coffee,715.0,Ridge Regression
+2023-07-17,Coffee,726.69,Ridge Regression
+2023-07-18,Coffee,718.95,Ridge Regression
+2023-07-19,Coffee,704.4,Ridge Regression
+2023-07-20,Coffee,710.65,Ridge Regression
+2023-07-21,Coffee,720.13,Ridge Regression
+2023-07-22,Coffee,714.41,Ridge Regression
+2023-07-23,Coffee,713.9,Ridge Regression
+2023-07-24,Coffee,725.67,Ridge Regression
+2023-07-25,Coffee,718.31,Ridge Regression
+2023-07-26,Coffee,704.67,Ridge Regression
+2023-07-27,Coffee,710.13,Ridge Regression
+2023-07-28,Coffee,718.89,Ridge Regression
+2023-07-29,Coffee,711.21,Ridge Regression
+2023-07-30,Coffee,709.42,Ridge Regression
+2023-07-01,Tea,604.09,Ridge Regression
+2023-07-02,Tea,575.02,Ridge Regression
+2023-07-03,Tea,595.45,Ridge Regression
+2023-07-04,Tea,581.45,Ridge Regression
+2023-07-05,Tea,570.72,Ridge Regression
+2023-07-06,Tea,597.61,Ridge Regression
+2023-07-07,Tea,578.53,Ridge Regression
+2023-07-08,Tea,570.95,Ridge Regression
+2023-07-09,Tea,566.23,Ridge Regression
+2023-07-10,Tea,566.09,Ridge Regression
+2023-07-11,Tea,579.2,Ridge Regression
+2023-07-12,Tea,540.37,Ridge Regression
+2023-07-13,Tea,534.48,Ridge Regression
+2023-07-14,Tea,530.92,Ridge Regression
+2023-07-15,Tea,548.14,Ridge Regression
+2023-07-16,Tea,548.68,Ridge Regression
+2023-07-17,Tea,558.68,Ridge Regression
+2023-07-18,Tea,555.26,Ridge Regression
+2023-07-19,Tea,550.21,Ridge Regression
+2023-07-20,Tea,564.87,Ridge Regression
+2023-07-21,Tea,563.81,Ridge Regression
+2023-07-22,Tea,557.83,Ridge Regression
+2023-07-23,Tea,563.73,Ridge Regression
+2023-07-24,Tea,571.02,Ridge Regression
+2023-07-25,Tea,572.55,Ridge Regression
+2023-07-26,Tea,566.66,Ridge Regression
+2023-07-27,Tea,572.46,Ridge Regression
+2023-07-28,Tea,572.86,Ridge Regression
+2023-07-29,Tea,572.06,Ridge Regression
+2023-07-30,Tea,577.07,Ridge Regression
+2023-07-01,Bakery,185.05,Ridge Regression
+2023-07-02,Bakery,182.39,Ridge Regression
+2023-07-03,Bakery,186.76,Ridge Regression
+2023-07-04,Bakery,179.22,Ridge Regression
+2023-07-05,Bakery,184.94,Ridge Regression
+2023-07-06,Bakery,193.5,Ridge Regression
+2023-07-07,Bakery,198.76,Ridge Regression
+2023-07-08,Bakery,196.64,Ridge Regression
+2023-07-09,Bakery,202.54,Ridge Regression
+2023-07-10,Bakery,208.0,Ridge Regression
+2023-07-11,Bakery,207.21,Ridge Regression
+2023-07-12,Bakery,212.41,Ridge Regression
+2023-07-13,Bakery,215.09,Ridge Regression
+2023-07-14,Bakery,216.59,Ridge Regression
+2023-07-15,Bakery,213.92,Ridge Regression
+2023-07-16,Bakery,218.53,Ridge Regression
+2023-07-17,Bakery,221.73,Ridge Regression
+2023-07-18,Bakery,218.4,Ridge Regression
+2023-07-19,Bakery,218.42,Ridge Regression
+2023-07-20,Bakery,218.47,Ridge Regression
+2023-07-21,Bakery,216.89,Ridge Regression
+2023-07-22,Bakery,212.71,Ridge Regression
+2023-07-23,Bakery,214.3,Ridge Regression
+2023-07-24,Bakery,215.63,Ridge Regression
+2023-07-25,Bakery,210.75,Ridge Regression
+2023-07-26,Bakery,209.51,Ridge Regression
+2023-07-27,Bakery,209.71,Ridge Regression
+2023-07-28,Bakery,209.01,Ridge Regression
+2023-07-29,Bakery,206.26,Ridge Regression
+2023-07-30,Bakery,209.52,Ridge Regression
+2023-07-01,Drinking Chocolate,158.0,Ridge Regression
+2023-07-02,Drinking Chocolate,143.39,Ridge Regression
+2023-07-03,Drinking Chocolate,142.03,Ridge Regression
+2023-07-04,Drinking Chocolate,150.95,Ridge Regression
+2023-07-05,Drinking Chocolate,140.21,Ridge Regression
+2023-07-06,Drinking Chocolate,140.79,Ridge Regression
+2023-07-07,Drinking Chocolate,138.32,Ridge Regression
+2023-07-08,Drinking Chocolate,138.49,Ridge Regression
+2023-07-09,Drinking Chocolate,136.08,Ridge Regression
+2023-07-10,Drinking Chocolate,136.53,Ridge Regression
+2023-07-11,Drinking Chocolate,135.43,Ridge Regression
+2023-07-12,Drinking Chocolate,129.88,Ridge Regression
+2023-07-13,Drinking Chocolate,133.22,Ridge Regression
+2023-07-14,Drinking Chocolate,132.54,Ridge Regression
+2023-07-15,Drinking Chocolate,131.02,Ridge Regression
+2023-07-16,Drinking Chocolate,133.06,Ridge Regression
+2023-07-17,Drinking Chocolate,134.86,Ridge Regression
+2023-07-18,Drinking Chocolate,132.33,Ridge Regression
+2023-07-19,Drinking Chocolate,130.6,Ridge Regression
+2023-07-20,Drinking Chocolate,134.44,Ridge Regression
+2023-07-21,Drinking Chocolate,134.39,Ridge Regression
+2023-07-22,Drinking Chocolate,133.08,Ridge Regression
+2023-07-23,Drinking Chocolate,136.57,Ridge Regression
+2023-07-24,Drinking Chocolate,139.24,Ridge Regression
+2023-07-25,Drinking Chocolate,137.08,Ridge Regression
+2023-07-26,Drinking Chocolate,136.48,Ridge Regression
+2023-07-27,Drinking Chocolate,140.17,Ridge Regression
+2023-07-28,Drinking Chocolate,140.05,Ridge Regression
+2023-07-29,Drinking Chocolate,138.39,Ridge Regression
+2023-07-30,Drinking Chocolate,141.19,Ridge Regression
+2023-07-01,Flavours,52.32,Ridge Regression
+2023-07-02,Flavours,31.99,Ridge Regression
+2023-07-03,Flavours,56.31,Ridge Regression
+2023-07-04,Flavours,60.16,Ridge Regression
+2023-07-05,Flavours,53.23,Ridge Regression
+2023-07-06,Flavours,66.44,Ridge Regression
+2023-07-07,Flavours,74.7,Ridge Regression
+2023-07-08,Flavours,79.84,Ridge Regression
+2023-07-09,Flavours,84.81,Ridge Regression
+2023-07-10,Flavours,90.07,Ridge Regression
+2023-07-11,Flavours,94.78,Ridge Regression
+2023-07-12,Flavours,112.88,Ridge Regression
+2023-07-13,Flavours,118.23,Ridge Regression
+2023-07-14,Flavours,109.63,Ridge Regression
+2023-07-15,Flavours,120.78,Ridge Regression
+2023-07-16,Flavours,124.26,Ridge Regression
+2023-07-17,Flavours,119.72,Ridge Regression
+2023-07-18,Flavours,119.27,Ridge Regression
+2023-07-19,Flavours,111.96,Ridge Regression
+2023-07-20,Flavours,99.24,Ridge Regression
+2023-07-21,Flavours,98.04,Ridge Regression
+2023-07-22,Flavours,94.02,Ridge Regression
+2023-07-23,Flavours,81.46,Ridge Regression
+2023-07-24,Flavours,75.47,Ridge Regression
+2023-07-25,Flavours,72.84,Ridge Regression
+2023-07-26,Flavours,59.46,Ridge Regression
+2023-07-27,Flavours,46.52,Ridge Regression
+2023-07-28,Flavours,48.98,Ridge Regression
+2023-07-29,Flavours,45.93,Ridge Regression
+2023-07-30,Flavours,35.8,Ridge Regression

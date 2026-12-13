@@ -1,0 +1,91 @@
+date,store_location,forecast_total_revenue,model_used
+2023-07-01,Hell's Kitchen,1962.01,Ridge Regression
+2023-07-02,Hell's Kitchen,1818.12,Ridge Regression
+2023-07-03,Hell's Kitchen,1841.33,Ridge Regression
+2023-07-04,Hell's Kitchen,1898.11,Ridge Regression
+2023-07-05,Hell's Kitchen,1878.02,Ridge Regression
+2023-07-06,Hell's Kitchen,1916.22,Ridge Regression
+2023-07-07,Hell's Kitchen,1931.93,Ridge Regression
+2023-07-08,Hell's Kitchen,1976.43,Ridge Regression
+2023-07-09,Hell's Kitchen,1969.05,Ridge Regression
+2023-07-10,Hell's Kitchen,2013.3,Ridge Regression
+2023-07-11,Hell's Kitchen,2058.97,Ridge Regression
+2023-07-12,Hell's Kitchen,2053.22,Ridge Regression
+2023-07-13,Hell's Kitchen,2060.04,Ridge Regression
+2023-07-14,Hell's Kitchen,2042.34,Ridge Regression
+2023-07-15,Hell's Kitchen,2010.84,Ridge Regression
+2023-07-16,Hell's Kitchen,1965.98,Ridge Regression
+2023-07-17,Hell's Kitchen,1958.48,Ridge Regression
+2023-07-18,Hell's Kitchen,1950.25,Ridge Regression
+2023-07-19,Hell's Kitchen,1878.47,Ridge Regression
+2023-07-20,Hell's Kitchen,1833.98,Ridge Regression
+2023-07-21,Hell's Kitchen,1805.64,Ridge Regression
+2023-07-22,Hell's Kitchen,1756.16,Ridge Regression
+2023-07-23,Hell's Kitchen,1700.89,Ridge Regression
+2023-07-24,Hell's Kitchen,1694.34,Ridge Regression
+2023-07-25,Hell's Kitchen,1686.48,Ridge Regression
+2023-07-26,Hell's Kitchen,1616.11,Ridge Regression
+2023-07-27,Hell's Kitchen,1588.89,Ridge Regression
+2023-07-28,Hell's Kitchen,1595.36,Ridge Regression
+2023-07-29,Hell's Kitchen,1587.21,Ridge Regression
+2023-07-30,Hell's Kitchen,1576.93,Ridge Regression
+2023-07-01,Astoria,1877.42,Holt-Winters (ETS)
+2023-07-02,Astoria,1879.74,Holt-Winters (ETS)
+2023-07-03,Astoria,1919.99,Holt-Winters (ETS)
+2023-07-04,Astoria,1836.57,Holt-Winters (ETS)
+2023-07-05,Astoria,1927.11,Holt-Winters (ETS)
+2023-07-06,Astoria,1920.01,Holt-Winters (ETS)
+2023-07-07,Astoria,1891.47,Holt-Winters (ETS)
+2023-07-08,Astoria,1898.76,Holt-Winters (ETS)
+2023-07-09,Astoria,1900.97,Holt-Winters (ETS)
+2023-07-10,Astoria,1941.11,Holt-Winters (ETS)
+2023-07-11,Astoria,1857.58,Holt-Winters (ETS)
+2023-07-12,Astoria,1948.02,Holt-Winters (ETS)
+2023-07-13,Astoria,1940.82,Holt-Winters (ETS)
+2023-07-14,Astoria,1912.17,Holt-Winters (ETS)
+2023-07-15,Astoria,1919.35,Holt-Winters (ETS)
+2023-07-16,Astoria,1921.46,Holt-Winters (ETS)
+2023-07-17,Astoria,1961.5,Holt-Winters (ETS)
+2023-07-18,Astoria,1877.88,Holt-Winters (ETS)
+2023-07-19,Astoria,1968.21,Holt-Winters (ETS)
+2023-07-20,Astoria,1960.9,Holt-Winters (ETS)
+2023-07-21,Astoria,1932.16,Holt-Winters (ETS)
+2023-07-22,Astoria,1939.24,Holt-Winters (ETS)
+2023-07-23,Astoria,1941.25,Holt-Winters (ETS)
+2023-07-24,Astoria,1981.19,Holt-Winters (ETS)
+2023-07-25,Astoria,1897.47,Holt-Winters (ETS)
+2023-07-26,Astoria,1987.71,Holt-Winters (ETS)
+2023-07-27,Astoria,1980.3,Holt-Winters (ETS)
+2023-07-28,Astoria,1951.46,Holt-Winters (ETS)
+2023-07-29,Astoria,1958.45,Holt-Winters (ETS)
+2023-07-30,Astoria,1960.36,Holt-Winters (ETS)
+2023-07-01,Lower Manhattan,1777.85,Holt-Winters (ETS)
+2023-07-02,Lower Manhattan,1722.31,Holt-Winters (ETS)
+2023-07-03,Lower Manhattan,1815.6,Holt-Winters (ETS)
+2023-07-04,Lower Manhattan,1753.4,Holt-Winters (ETS)
+2023-07-05,Lower Manhattan,1731.02,Holt-Winters (ETS)
+2023-07-06,Lower Manhattan,1763.19,Holt-Winters (ETS)
+2023-07-07,Lower Manhattan,1760.92,Holt-Winters (ETS)
+2023-07-08,Lower Manhattan,1799.83,Holt-Winters (ETS)
+2023-07-09,Lower Manhattan,1744.18,Holt-Winters (ETS)
+2023-07-10,Lower Manhattan,1837.36,Holt-Winters (ETS)
+2023-07-11,Lower Manhattan,1775.05,Holt-Winters (ETS)
+2023-07-12,Lower Manhattan,1752.56,Holt-Winters (ETS)
+2023-07-13,Lower Manhattan,1784.63,Holt-Winters (ETS)
+2023-07-14,Lower Manhattan,1782.24,Holt-Winters (ETS)
+2023-07-15,Lower Manhattan,1821.05,Holt-Winters (ETS)
+2023-07-16,Lower Manhattan,1765.3,Holt-Winters (ETS)
+2023-07-17,Lower Manhattan,1858.37,Holt-Winters (ETS)
+2023-07-18,Lower Manhattan,1795.96,Holt-Winters (ETS)
+2023-07-19,Lower Manhattan,1773.36,Holt-Winters (ETS)
+2023-07-20,Lower Manhattan,1805.33,Holt-Winters (ETS)
+2023-07-21,Lower Manhattan,1802.84,Holt-Winters (ETS)
+2023-07-22,Lower Manhattan,1841.54,Holt-Winters (ETS)
+2023-07-23,Lower Manhattan,1785.68,Holt-Winters (ETS)
+2023-07-24,Lower Manhattan,1878.65,Holt-Winters (ETS)
+2023-07-25,Lower Manhattan,1816.14,Holt-Winters (ETS)
+2023-07-26,Lower Manhattan,1793.45,Holt-Winters (ETS)
+2023-07-27,Lower Manhattan,1825.31,Holt-Winters (ETS)
+2023-07-28,Lower Manhattan,1822.72,Holt-Winters (ETS)
+2023-07-29,Lower Manhattan,1861.33,Holt-Winters (ETS)
+2023-07-30,Lower Manhattan,1805.37,Holt-Winters (ETS)

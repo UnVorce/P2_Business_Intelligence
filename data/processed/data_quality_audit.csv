@@ -1,0 +1,2 @@
+raw_rows,raw_cols,missing_values_total,exact_duplicates,duplicate_transaction_ids,invalid_qty_rows,invalid_price_rows,clean_rows,clean_cols,date_min,date_max,n_days,total_revenue,total_qty
+149116,11,0,0,0,0,0,149116,20,2023-01-01,2023-06-30,181,698812.33,214470

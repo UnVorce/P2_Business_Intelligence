@@ -1,0 +1,4 @@
+store_location,best_model,test_WAPE_pct,avg_daily_hist_last30d,avg_daily_forecast_next30d,total_forecast_30d,recommended_safety_stock,recommended_reorder_point_2d_lead
+Hell's Kitchen,Ridge Regression,16.56,1898.6,1854.2,55625.0,587,4295
+Astoria,Holt-Winters (ETS),13.92,1836.1,1926.4,57791.0,682,4534
+Lower Manhattan,Holt-Winters (ETS),12.7,1814.9,1795.1,53853.0,655,4245
