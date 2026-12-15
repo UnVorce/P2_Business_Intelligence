@@ -20,7 +20,6 @@ import os
 os.environ["LOKY_MAX_CPU_COUNT"] = "4"
 
 from pathlib import Path
-import warnings
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import Ridge
@@ -30,12 +29,27 @@ from statsmodels.tsa.holtwinters import ExponentialSmoothing
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 from lightgbm import LGBMRegressor
 
-warnings.filterwarnings("ignore")
-
 BASE_DIR = Path(__file__).resolve().parents[1]
 PROCESSED_DIR = BASE_DIR / "data" / "processed"
 TEST_DAYS = 30
 FORECAST_HORIZON = 30
+
+# --- Konfigurasi inventori & interval (ubah di sini, bukan di dalam fungsi) ---
+LEAD_TIME_DAYS = 2          # asumsi waktu tunggu suplier (hari)
+Z_SERVICE_LEVEL = 1.645     # service level 95% untuk safety stock
+Z_PI_80 = 1.2816            # multiplier prediction interval 80%
+Z_PI_95 = 1.9600            # multiplier prediction interval 95%
+PI_HORIZON_GROWTH = 0.015   # laju pelebaran prediction interval per hari horizon
+
+# BOM (bill of materials) estimasi kebutuhan bahan per 1 unit menu terjual.
+# Asumsi edukatif studi kasus coffee shop; di SaaS Proyek 1 angka ini diganti resep bahan asli per menu.
+CATEGORY_BOM = {
+    "Coffee": {"biji_kopi_gr": 18.0, "susu_ml": 60.0},
+    "Tea": {"teh_sedeng_gr": 3.0},
+    "Bakery": {"kue_pastry_pcs": 1.0},
+    "Drinking Chocolate": {"bubuk_coklat_gr": 25.0, "susu_ml": 150.0},
+    "Flavours": {"sirup_perisa_ml": 10.0},
+}
 
 
 def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
@@ -52,7 +66,7 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict:
 def make_calendar_features(dates: pd.Series, start_date: pd.Timestamp) -> pd.DataFrame:
     dt = pd.to_datetime(dates)
     t = (dt - start_date).dt.days.astype(float)
-    dow = dt.dt.dayofweek
+    dow = dt.dt.day_of_week
     dom = dt.dt.day
     df_feat = pd.DataFrame(index=dates.index)
     df_feat["t"] = t
@@ -84,7 +98,7 @@ def build_ml_training_frame(series: pd.Series) -> pd.DataFrame:
 def recursive_ml_forecast(model, history: pd.Series, horizon: int) -> np.ndarray:
     """Forecast `horizon` steps ahead recursively without any future leakage."""
     start_date = history.index.min()
-    buf = history.copy()
+    buf = history.copy().astype(float)  # float agar assignment prediksi float tidak menabrak dtype int (pandas 3)
     preds = []
     for step in range(1, horizon + 1):
         next_date = history.index.max() + pd.Timedelta(days=step)
@@ -140,9 +154,11 @@ def fit_predict_sarimax(train: pd.Series, horizon: int) -> np.ndarray:
             if fit.aic < best_aic:
                 best_aic = fit.aic
                 best_fit = fit
-        except Exception:
+        except Exception as e:
+            print(f"[SARIMAX] kandidat {order}x{s_order} gagal difit: {e}")
             continue
     if best_fit is None:
+        print("[SARIMAX] semua kandidat gagal -> fallback ke Seasonal Naive (7d)")
         return fit_predict_seasonal_naive(train, horizon)
     return np.maximum(0.0, best_fit.forecast(steps=horizon))
 
@@ -252,8 +268,9 @@ def run_forecasting_pipeline(daily_df: pd.DataFrame, target_col: str = "total_re
         ["Model", "MAE", "RMSE", "WAPE_pct", "MAPE_pct", "CV_MAE", "CV_RMSE", "CV_WAPE_pct"]
     ].sort_values("WAPE_pct")
 
-    # Select best model on holdout WAPE
-    best_model_name = metrics_df.iloc[0]["Model"]
+    # Select champion on walk-forward CV WAPE — holdout test stays untouched for reporting only
+    # (menghindari winner's curse: model & PI tidak dipilih berdasarkan data yang juga menilainya)
+    best_model_name = metrics_df.sort_values("CV_WAPE_pct").iloc[0]["Model"]
 
     # 4. Build test comparison dataframe
     test_comp = pd.DataFrame({"date": test.index, "actual": test.values})
@@ -272,16 +289,16 @@ def run_forecasting_pipeline(daily_df: pd.DataFrame, target_col: str = "total_re
     # Prediction intervals from holdout residuals
     best_residuals = test.values - test_preds[best_model_name]
     resid_std = float(np.std(best_residuals, ddof=1))
-    # Slight horizon uncertainty growth: sqrt(1 + 0.015 * h)
-    horizon_scale = np.sqrt(1.0 + 0.015 * np.arange(FORECAST_HORIZON))
+    # Slight horizon uncertainty growth: sqrt(1 + PI_HORIZON_GROWTH * h)
+    horizon_scale = np.sqrt(1.0 + PI_HORIZON_GROWTH * np.arange(FORECAST_HORIZON))
 
     future_df = pd.DataFrame({
         "date": future_dates,
         "forecast": np.round(future_pred, 2),
-        "lower_80": np.round(np.maximum(0.0, future_pred - 1.2816 * resid_std * horizon_scale), 2),
-        "upper_80": np.round(future_pred + 1.2816 * resid_std * horizon_scale, 2),
-        "lower_95": np.round(np.maximum(0.0, future_pred - 1.9600 * resid_std * horizon_scale), 2),
-        "upper_95": np.round(future_pred + 1.9600 * resid_std * horizon_scale, 2),
+        "lower_80": np.round(np.maximum(0.0, future_pred - Z_PI_80 * resid_std * horizon_scale), 2),
+        "upper_80": np.round(future_pred + Z_PI_80 * resid_std * horizon_scale, 2),
+        "lower_95": np.round(np.maximum(0.0, future_pred - Z_PI_95 * resid_std * horizon_scale), 2),
+        "upper_95": np.round(future_pred + Z_PI_95 * resid_std * horizon_scale, 2),
         "model_used": best_model_name,
     })
 
@@ -331,15 +348,14 @@ def forecast_subseries(df_grouped: pd.DataFrame, group_col: str, target_col: str
                 "model_used": best_name,
             })
 
-        # Inventory / Reorder Point calculation (assuming 2-day supplier lead time, 95% service level z=1.645)
-        lead_time = 2
-        z_95 = 1.645
+        # Inventory / Reorder Point (lead time & service level lihat config di atas file)
         avg_daily_fc = float(np.mean(f_pred))
-        safety_stock = z_95 * resid_std * np.sqrt(lead_time)
-        reorder_point = avg_daily_fc * lead_time + safety_stock
+        safety_stock = Z_SERVICE_LEVEL * resid_std * np.sqrt(LEAD_TIME_DAYS)
+        reorder_point = avg_daily_fc * LEAD_TIME_DAYS + safety_stock
 
-        summary_rows.append({
+        row = {
             group_col: grp,
+            "metric_unit": "USD (revenue)" if target_col == "total_revenue" else "unit terjual",
             "best_model": best_name,
             "test_WAPE_pct": round(best_wape, 2),
             "avg_daily_hist_last30d": round(float(te.mean()), 1),
@@ -347,7 +363,13 @@ def forecast_subseries(df_grouped: pd.DataFrame, group_col: str, target_col: str
             "total_forecast_30d": round(float(np.sum(f_pred)), 0),
             "recommended_safety_stock": int(np.ceil(safety_stock)),
             "recommended_reorder_point_2d_lead": int(np.ceil(reorder_point)),
-        })
+        }
+        # Konversi permintaan porsi -> kebutuhan bahan: ROP per bahan = ROP unit x BOM per unit
+        for ing, per_unit in CATEGORY_BOM.get(grp, {}).items():
+            row[f"rop_2d_lead_{ing}"] = int(np.ceil(reorder_point * per_unit))
+        if best_wape > 30.0:
+            row["confidence_note"] = "WAPE tinggi (data jarang) - sigma/safety stock kurang stabil"
+        summary_rows.append(row)
 
     return pd.DataFrame(future_rows), pd.DataFrame(summary_rows)
 
@@ -383,7 +405,7 @@ def main() -> None:
     print(f"\nEnsemble Top-3: {list(zip(top3, [round(float(w), 3) for w in weights]))}")
     print("\n=== QUANTITY FORECASTING MODEL COMPARISON ===")
     print(qty_metrics.to_string(index=False))
-    print("\n=== CATEGORY DEMAND & REORDER POINT RECOMMENDATIONS (Lead Time = 2 Days, 95% SL) ===")
+    print("\n=== CATEGORY DEMAND & REORDER POINT RECOMMENDATIONS (Lead Time = 2 Days, 95% SL, + ROP per Bahan) ===")
     print(cat_summary.to_string(index=False))
 
 

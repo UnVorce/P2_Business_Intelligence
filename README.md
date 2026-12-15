@@ -9,7 +9,8 @@ Proyek 2 Mata Kuliah **Business Intelligence (2026)** — Kelompok 7.
 * **Model Terbaik:** **Ridge Regression** dengan fitur tren, Fourier siklikal, lag, dan rolling statistics (validasi *out-of-time* Juni 2023 & *3-fold walk-forward CV* tanpa *data leakage*):
   * **Revenue Forecasting:** `WAPE 5.76%` | `MAE $319.66/hari` | `RMSE $398.37/hari` (mengungguli *LightGBM* `8.90%` dan *Seasonal Naive* `14.20%`).
   * **Quantity Forecasting:** `WAPE 5.32%` | `MAE 90.36 unit/hari`.
-* **Proyeksi 30 Hari (Juli 2023):** `$181,847.14` (`+9.2%` vs Juni 2023) dan `55.773` unit permintaan, lengkap dengan rekomendasi *Safety Stock* dan *Reorder Point* per kategori.
+* **Proyeksi 30 Hari (Juli 2023):** `$181,847.14` (`+9.2%` vs Juni 2023) dan `55.773` unit permintaan, lengkap dengan rekomendasi *Safety Stock* dan *Reorder Point* per kategori — plus kolom `rop_2d_lead_*` yang mengonversi porsi ke **kebutuhan bahan baku** (BOM estimasi: gr biji kopi, ml susu, dst.).
+* **Dashboard Standalone:** `outputs/Dashboard_BI_Proyek2_Standalone.html` kini **offline penuh** (plotly.js tertanam, tanpa internet) dan memuat tabel metrik MAE/RMSE/WAPE + tabel reorder point.
 
 ## Struktur Direktori
 ```text

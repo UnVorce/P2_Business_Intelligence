@@ -5,7 +5,7 @@ Interactive 2-Page Business Intelligence Dashboard (Streamlit + Plotly)
 for Proyek 2: Sales & Demand Forecasting on Coffee Shop Sales (F&B).
 
 Run with:
-    streamlit run part2/kerjaanku_part2/dashboard/app.py
+    streamlit run dashboard/app.py
 """
 
 from pathlib import Path
@@ -34,12 +34,14 @@ def load_data():
     test_comp = pd.read_csv(PROCESSED_DIR / "forecast_test_actual_vs_pred.csv", parse_dates=["date"])
     future_rev = pd.read_csv(PROCESSED_DIR / "forecast_future_30d.csv", parse_dates=["date"])
     future_qty = pd.read_csv(PROCESSED_DIR / "forecast_future_30d_qty.csv", parse_dates=["date"])
+    forecast_store = pd.read_csv(PROCESSED_DIR / "forecast_by_store_30d.csv", parse_dates=["date"])
+    forecast_cat = pd.read_csv(PROCESSED_DIR / "forecast_by_category_30d.csv", parse_dates=["date"])
     store_sum = pd.read_csv(PROCESSED_DIR / "store_forecast_summary.csv")
     cat_reorder = pd.read_csv(PROCESSED_DIR / "category_reorder_recommendations.csv")
-    return tx, daily, metrics_rev, metrics_qty, test_comp, future_rev, future_qty, store_sum, cat_reorder
+    return tx, daily, metrics_rev, metrics_qty, test_comp, future_rev, future_qty, forecast_store, forecast_cat, store_sum, cat_reorder
 
 
-tx, daily, metrics_rev, metrics_qty, test_comp, future_rev, future_qty, store_sum, cat_reorder = load_data()
+tx, daily, metrics_rev, metrics_qty, test_comp, future_rev, future_qty, forecast_store, forecast_cat, store_sum, cat_reorder = load_data()
 
 # Sidebar navigation & info
 st.sidebar.title("☕ F&B BI Dashboard")
@@ -72,10 +74,15 @@ if page == "📊 Halaman 1: Business Overview":
     cats = sorted(tx["product_category"].unique().tolist())
     sel_cats = st.sidebar.multiselect("Kategori Produk", cats, default=cats)
 
-    if isinstance(date_range, tuple) and len(date_range) == 2:
-        start_d, end_d = pd.to_datetime(date_range[0]), pd.to_datetime(date_range[1])
-    else:
-        start_d, end_d = pd.to_datetime(min_d), pd.to_datetime(max_d)
+    if isinstance(date_range, (tuple, list)):
+        if len(date_range) == 2:
+            start_d, end_d = pd.to_datetime(date_range[0]), pd.to_datetime(date_range[1])
+        elif len(date_range) == 1:  # user baru memilih satu ujung rentang
+            start_d = end_d = pd.to_datetime(date_range[0])
+        else:
+            start_d, end_d = pd.to_datetime(min_d), pd.to_datetime(max_d)
+    else:  # satu tanggal terpilih
+        start_d = end_d = pd.to_datetime(date_range)
 
     f_tx = tx[
         (tx["transaction_date"] >= start_d)
@@ -122,7 +129,7 @@ if page == "📊 Halaman 1: Business Overview":
             xaxis_title="Tanggal", yaxis_title="Revenue ($)",
             hovermode="x unified", height=380, margin=dict(l=20, r=20, t=50, b=20)
         )
-        st.plotly_chart(fig_trend, use_container_width=True)
+        st.plotly_chart(fig_trend, width='stretch')
 
     with col_right:
         monthly_f = (
@@ -137,7 +144,7 @@ if page == "📊 Halaman 1: Business Overview":
             color_discrete_sequence=["#2b8cbe"]
         )
         fig_month.update_layout(height=380, margin=dict(l=20, r=20, t=50, b=20))
-        st.plotly_chart(fig_month, use_container_width=True)
+        st.plotly_chart(fig_month, width='stretch')
 
     # Row 2: Store comparison, Category breakdown, Hourly pattern
     c_a, c_b, c_c = st.columns(3)
@@ -155,7 +162,7 @@ if page == "📊 Halaman 1: Business Overview":
             color_discrete_sequence=["#1b9e77"]
         )
         fig_store.update_layout(height=360, margin=dict(l=20, r=20, t=50, b=20))
-        st.plotly_chart(fig_store, use_container_width=True)
+        st.plotly_chart(fig_store, width='stretch')
 
     with c_b:
         cat_f = (
@@ -170,7 +177,7 @@ if page == "📊 Halaman 1: Business Overview":
             color_discrete_sequence=["#d95f02"]
         )
         fig_cat.update_layout(height=360, margin=dict(l=20, r=20, t=50, b=20))
-        st.plotly_chart(fig_cat, use_container_width=True)
+        st.plotly_chart(fig_cat, width='stretch')
 
     with c_c:
         hour_f = f_tx.groupby("hour", as_index=False)["transaction_qty"].sum()
@@ -181,7 +188,7 @@ if page == "📊 Halaman 1: Business Overview":
             color_discrete_sequence=["#7570b3"]
         )
         fig_hour.update_layout(height=360, margin=dict(l=20, r=20, t=50, b=20))
-        st.plotly_chart(fig_hour, use_container_width=True)
+        st.plotly_chart(fig_hour, width='stretch')
 
 
 # ==============================================================================
@@ -215,13 +222,20 @@ else:
         st.subheader("Perbandingan Performa Model (Revenue)")
         st.dataframe(
             metrics_rev.style.highlight_min(subset=["MAE", "RMSE", "WAPE_pct"], color="#d4edda"),
-            use_container_width=True,
+            width='stretch',
             hide_index=True,
         )
         st.caption(
             "Validasi menggunakan *out-of-time split* (Train: Jan–Mei 2023, Test: Jun 2023) dan "
-            "*3-fold Walk-Forward Cross-Validation* tanpa *data leakage*."
+            "*3-fold Walk-Forward Cross-Validation* tanpa *data leakage*. "
+            "Model juara dipilih berdasarkan stabilitas **CV WAPE** (test set tidak dipakai untuk seleksi)."
         )
+        with st.expander("Perbandingan Model Quantity / Demand (unit terjual)"):
+            st.dataframe(
+                metrics_qty.style.highlight_min(subset=["MAE", "RMSE", "WAPE_pct"], color="#d4edda"),
+                width='stretch',
+                hide_index=True,
+            )
 
     with col2:
         st.subheader("Actual vs Forecast pada Periode Uji (Juni 2023)")
@@ -246,7 +260,7 @@ else:
             xaxis_title="Tanggal (Juni 2023)", yaxis_title="Daily Revenue ($)",
             hovermode="x unified", height=360, margin=dict(l=20, r=20, t=20, b=20)
         )
-        st.plotly_chart(fig_avf, use_container_width=True)
+        st.plotly_chart(fig_avf, width='stretch')
 
     # 30-Day Future Forecast with Prediction Interval
     st.subheader("Prediksi Revenue 30 Hari Ke Depan (Juli 2023) dengan Prediction Interval 80% & 95%")
@@ -277,17 +291,38 @@ else:
         xaxis_title="Tanggal", yaxis_title="Revenue ($)",
         hovermode="x unified", height=400, margin=dict(l=20, r=20, t=20, b=20)
     )
-    st.plotly_chart(fig_fut, use_container_width=True)
+    st.plotly_chart(fig_fut, width='stretch')
+
+    # Forecast 30 hari per toko & per kategori (line chart)
+    st.subheader("Forecast 30 Hari per Lokasi Toko & per Kategori Produk (Juli 2023)")
+    tab_store, tab_cat = st.tabs(["Per Lokasi Toko", "Per Kategori Produk"])
+    with tab_store:
+        fig_fc_store = px.line(
+            forecast_store, x="date", y="forecast_total_revenue", color="store_location",
+            labels={"date": "Tanggal", "forecast_total_revenue": "Forecast Revenue ($)", "store_location": "Lokasi"},
+            color_discrete_sequence=["#1b9e77", "#08519c", "#d95f02"],
+        )
+        fig_fc_store.update_layout(height=340, hovermode="x unified", margin=dict(l=20, r=20, t=20, b=20))
+        st.plotly_chart(fig_fc_store, width='stretch')
+    with tab_cat:
+        fig_fc_cat = px.line(
+            forecast_cat, x="date", y="forecast_total_qty", color="product_category",
+            labels={"date": "Tanggal", "forecast_total_qty": "Forecast Qty (unit)", "product_category": "Kategori"},
+        )
+        fig_fc_cat.update_layout(height=340, hovermode="x unified", margin=dict(l=20, r=20, t=20, b=20))
+        st.plotly_chart(fig_fc_cat, width='stretch')
 
     # Store & Category Recommendations
     c_left, c_right = st.columns(2)
     with c_left:
-        st.subheader("Proyeksi Revenue 30 Hari per Lokasi Toko")
-        st.dataframe(store_sum, use_container_width=True, hide_index=True)
+        st.subheader("Ringkasan Forecast per Lokasi Toko")
+        st.caption("Metrik dalam **USD (revenue)** — bukan unit fisik, lihat kolom `metric_unit`.")
+        st.dataframe(store_sum, width='stretch', hide_index=True)
 
     with c_right:
         st.subheader("Rekomendasi Safety Stock & Reorder Point per Kategori (Lead Time 2 Hari)")
-        st.dataframe(cat_reorder, use_container_width=True, hide_index=True)
+        st.caption("Kolom `rop_2d_lead_*` = konversi ROP porsi ke **kebutuhan bahan baku** (BOM estimasi per unit menu).")
+        st.dataframe(cat_reorder, width='stretch', hide_index=True)
 
     # Actionable Insights
     st.markdown("---")
@@ -298,7 +333,8 @@ else:
         f"2. **Model Robust:** **{best_row['Model']}** mencapai akurasi terbaik dengan **WAPE {best_row['WAPE_pct']:.2f}%** "
         f"(MAE **${best_row['MAE']:,.2f}**/hari), mengungguli baseline *Seasonal Naive*.\n"
         "3. **Strategi Stok & Reorder:** Gunakan kolom `recommended_reorder_point_2d_lead` pada kategori *Coffee*, *Tea*, dan *Bakery* "
-        "sebagai ambang batas pemesanan ulang otomatis ke suplier (selaras dengan fitur *Alert & 1-Click Reorder* di Proyek 1 SaaS).\n"
+        "sebagai ambang batas pemesanan ulang otomatis ke suplier; kolom `rop_2d_lead_*` langsung mengonversinya ke kebutuhan bahan baku "
+        "(gr biji kopi, ml susu, dst.) selaras dengan fitur *Alert & 1-Click Reorder* di Proyek 1 SaaS.\n"
         "4. **Optimalisasi Shift Karyawan:** Jam sibuk terjadi pada pagi hari (**07:00–10:00**), sehingga penjadwalan barista "
         "dan persiapan bahan baku (*prep*) harus diprioritaskan sebelum pukul 07:00."
     )

@@ -28,13 +28,17 @@ def load_and_clean_data(raw_path: Path) -> tuple[pd.DataFrame, dict]:
 
     df = df_raw.copy()
 
-    # Standardize string columns (strip extra whitespace)
+    # Standardize string columns (strip extra whitespace; .str keeps NaN as NaN, not "nan")
     str_cols = ["store_location", "product_category", "product_type", "product_detail"]
     for col in str_cols:
-        df[col] = df[col].astype(str).str.strip()
+        df[col] = df[col].str.strip()
 
-    # Parse date and time
-    df["transaction_date"] = pd.to_datetime(df["transaction_date"], format="%d-%m-%Y")
+    # Parse date and time (rows with unparseable dates go to the audit instead of crashing the pipeline)
+    parsed_dates = pd.to_datetime(df["transaction_date"], format="%d-%m-%Y", errors="coerce")
+    audit["invalid_dates"] = int(parsed_dates.isna().sum())
+    df["transaction_date"] = parsed_dates
+    df = df[df["transaction_date"].notna()].copy()
+
     df["transaction_datetime"] = pd.to_datetime(
         df["transaction_date"].dt.strftime("%Y-%m-%d") + " " + df["transaction_time"].astype(str)
     )
@@ -51,16 +55,16 @@ def load_and_clean_data(raw_path: Path) -> tuple[pd.DataFrame, dict]:
     df["total_revenue"] = (df["transaction_qty"] * df["unit_price"]).round(2)
     df["year_month"] = df["transaction_date"].dt.to_period("M").astype(str)
     df["month_num"] = df["transaction_date"].dt.month
-    df["day_of_week"] = df["transaction_date"].dt.dayofweek  # 0=Mon, 6=Sun
+    df["day_of_week"] = df["transaction_date"].dt.day_of_week  # 0=Mon, 6=Sun
     df["day_name"] = df["transaction_date"].dt.day_name()
     df["is_weekend"] = (df["day_of_week"] >= 5).astype(int)
     df["hour"] = df["transaction_datetime"].dt.hour
 
-    # Time of day bucket
+    # Time of day bucket (bin edges aligned with labels; 00-05 & 22-23 now have their own buckets)
     df["time_of_day"] = pd.cut(
         df["hour"],
-        bins=[-1, 10, 14, 17, 23],
-        labels=["Morning (06-10)", "Midday (11-14)", "Afternoon (15-17)", "Evening (18-21)"],
+        bins=[-1, 5, 10, 14, 17, 21, 23],
+        labels=["Late Night (00-05)", "Morning (06-10)", "Midday (11-14)", "Afternoon (15-17)", "Evening (18-21)", "Night (22-23)"],
     ).astype(str)
 
     audit["clean_rows"] = int(len(df))
@@ -97,7 +101,7 @@ def build_daily_overall(df: pd.DataFrame) -> pd.DataFrame:
         daily["total_revenue"] / daily["total_transactions"],
         0.0,
     ).round(2)
-    daily["day_of_week"] = daily["date"].dt.dayofweek
+    daily["day_of_week"] = daily["date"].dt.day_of_week
     daily["day_name"] = daily["date"].dt.day_name()
     daily["is_weekend"] = (daily["day_of_week"] >= 5).astype(int)
     daily["month"] = daily["date"].dt.month
