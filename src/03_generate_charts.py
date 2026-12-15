@@ -99,8 +99,13 @@ def generate_png_charts() -> None:
     fig, ax = plt.subplots(figsize=(12, 5))
     ax.plot(test_comp["date"], test_comp["actual"], color="#111111", lw=2.5, marker="o", ms=4, label="Actual (Juni 2023)")
     ax.plot(test_comp["date"], test_comp[best_model], color="#08519c", lw=2.2, ls="--", label=f"Best: {best_model} (WAPE {metrics.iloc[0]['WAPE_pct']:.2f}%)")
-    ax.plot(test_comp["date"], test_comp["LightGBM Regressor"], color="#1b9e77", lw=1.6, ls=":", label="LightGBM Regressor")
-    ax.plot(test_comp["date"], test_comp["Seasonal Naive (7d)"], color="#d95f02", lw=1.5, ls="-.", alpha=0.8, label="Baseline: Seasonal Naive (7d)")
+    comparison_styles = {
+        "LightGBM Regressor": ("#1b9e77", ":", "LightGBM Regressor"),
+        "Seasonal Naive (7d)": ("#d95f02", "-.", "Baseline: Seasonal Naive (7d)"),
+    }
+    for m, (color, ls, label) in comparison_styles.items():
+        if m in test_comp.columns and m != best_model:
+            ax.plot(test_comp["date"], test_comp[m], color=color, lw=1.6, ls=ls, alpha=0.8, label=label)
     ax.set_title("Actual vs Forecast pada Periode Uji Out-of-Time (Juni 2023)", fontsize=13, fontweight="bold")
     ax.set_ylabel("Daily Revenue ($)")
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%d %b"))
@@ -142,12 +147,13 @@ def generate_png_charts() -> None:
 
 
 def generate_standalone_html() -> None:
-    """Create a standalone interactive HTML report combining Page 1 & Page 2."""
+    """Create a truly standalone (offline) interactive HTML report: charts + metrics & reorder tables."""
     tx = pd.read_csv(PROCESSED_DIR / "cleaned_transactions.csv", parse_dates=["transaction_date"])
     daily = pd.read_csv(PROCESSED_DIR / "daily_sales_overall.csv", parse_dates=["date"])
     metrics = pd.read_csv(PROCESSED_DIR / "model_comparison_metrics.csv")
     test_comp = pd.read_csv(PROCESSED_DIR / "forecast_test_actual_vs_pred.csv", parse_dates=["date"])
     future_rev = pd.read_csv(PROCESSED_DIR / "forecast_future_30d.csv", parse_dates=["date"])
+    cat_reorder = pd.read_csv(PROCESSED_DIR / "category_reorder_recommendations.csv")
 
     best_model = metrics.iloc[0]["Model"]
 
@@ -170,7 +176,8 @@ def generate_standalone_html() -> None:
 
     fig.add_trace(go.Scatter(x=test_comp["date"], y=test_comp["actual"], name="Actual (Juni)", line=dict(color="#111111", width=2.5)), row=2, col=1)
     fig.add_trace(go.Scatter(x=test_comp["date"], y=test_comp[best_model], name=f"Pred ({best_model})", line=dict(color="#08519c", dash="dash")), row=2, col=1)
-    fig.add_trace(go.Scatter(x=test_comp["date"], y=test_comp["Seasonal Naive (7d)"], name="Baseline (Naive)", line=dict(color="#d95f02", dash="dot")), row=2, col=1)
+    if "Seasonal Naive (7d)" in test_comp.columns and best_model != "Seasonal Naive (7d)":
+        fig.add_trace(go.Scatter(x=test_comp["date"], y=test_comp["Seasonal Naive (7d)"], name="Baseline (Naive)", line=dict(color="#d95f02", dash="dot")), row=2, col=1)
 
     hist_tail = daily.tail(45)
     fig.add_trace(go.Scatter(x=hist_tail["date"], y=hist_tail["total_revenue"], name="Historis", line=dict(color="#4a5568")), row=2, col=2)
@@ -186,8 +193,42 @@ def generate_standalone_html() -> None:
         title_text="Dashboard BI Interaktif (Standalone) — Sales Forecasting Bisnis F&B (Kelompok 7)",
         height=850, hovermode="x unified", template="plotly_white"
     )
+
+    # Tabel metrik error (syarat spesifikasi: MAE/RMSE/WAPE terlihat juga di HTML standalone)
+    metric_cols = ["Model", "MAE", "RMSE", "WAPE_pct", "MAPE_pct", "CV_WAPE_pct"]
+    fig_metrics = go.Figure(go.Table(
+        header=dict(values=[f"<b>{c}</b>" for c in metric_cols],
+                    fill_color="#08519c", font=dict(color="white", size=13), align="center"),
+        cells=dict(values=[metrics[c] for c in metric_cols], align="center"),
+    ))
+    fig_metrics.update_layout(title_text="Halaman 2: Perbandingan 6 Model & Metrik Error (Out-of-Time Test, Juni 2023)", height=330)
+
+    # Tabel reorder point per kategori (termasuk ROP per bahan hasil konversi BOM)
+    reorder_cols = [
+        c for c in cat_reorder.columns
+        if c.startswith("rop_2d_lead_") or c in (
+            "product_category", "metric_unit", "avg_daily_forecast_next30d",
+            "recommended_safety_stock", "recommended_reorder_point_2d_lead",
+        )
+    ]
+    fig_reorder = go.Figure(go.Table(
+        header=dict(values=[f"<b>{c}</b>" for c in reorder_cols],
+                    fill_color="#1b9e77", font=dict(color="white", size=13), align="center"),
+        cells=dict(values=[cat_reorder[c] for c in reorder_cols], align="center"),
+    ))
+    fig_reorder.update_layout(title_text="Halaman 2: Safety Stock & Reorder Point per Kategori (Lead Time 2 Hari, SL 95%)", height=330)
+
+    # include_plotlyjs=True menanam plotly.js (~3.5 MB) ke file -> benar-benar offline, tanpa internet
+    body = fig.to_html(full_html=False, include_plotlyjs=True)
+    body += fig_metrics.to_html(full_html=False, include_plotlyjs=False)
+    body += fig_reorder.to_html(full_html=False, include_plotlyjs=False)
     out_html = OUTPUT_DIR / "Dashboard_BI_Proyek2_Standalone.html"
-    fig.write_html(str(out_html), include_plotlyjs="cdn")
+    out_html.write_text(
+        "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+        "<title>Dashboard BI Proyek 2 — Standalone</title></head><body>"
+        + body + "</body></html>",
+        encoding="utf-8",
+    )
 
 
 def main() -> None:

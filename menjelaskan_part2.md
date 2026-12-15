@@ -72,7 +72,7 @@ Model ML seperti *Ridge* dan *LightGBM* tidak otomatis mengerti konsep "hari Sen
 3. **Fitur Lag (`lag_1`, `lag_2`, `lag_3`, `lag_7`, `lag_14`):**
    * `lag_1` = omzet kemarin; `lag_7` = omzet di hari yang sama minggu lalu (misal Senin lalu).
 4. **Fitur Rolling (`roll_mean_7`, `roll_std_7`, `roll_mean_14`):**
-   * Rata-rata dan standar deviasi omzet 7 hari & 14 hari terakhir **sebelum hari yang ditebak** (`.shift(1)` dipakai agar hari ini tidak ikut dihitung—mencegah *data leakage*!).
+   * Rata-rata omzet 7 hari & 14 hari terakhir, plus standar deviasi omzet 7 hari terakhir — semuanya dihitung dari data **sebelum hari yang ditebak** (`.shift(1)` dipakai agar hari ini tidak ikut dihitung—mencegah *data leakage*!).
 
 #### B. Recursive Multi-Step Forecasting (`recursive_ml_forecast`)
 Saat memprediksi 30 hari ke depan (misal 1–30 Juni), untuk tanggal 1 Juni kita punya `lag_1` asli (31 Mei). Tapi untuk tanggal 2 Juni, kita **tidak boleh** mengintip data asli 1 Juni! Jadi model memasukkan **hasil tebakannya sendiri** untuk 1 Juni sebagai `lag_1` untuk menebak 2 Juni, dan seterusnya berantai sampai 30 hari. Inilah cara simulasi dunia nyata yang jujur.
@@ -108,11 +108,12 @@ Untuk setiap kategori produk (*Coffee*, *Tea*, *Bakery*, *Drinking Chocolate*, *
 * `Safety Stock = z × σ_error × √L`
 * `Reorder Point (ROP) = (Rata-rata Forecast Harian × L) + Safety Stock`
 * *Contoh nyata pada kategori **Coffee**:* Rata-rata proyeksi harian = **731.9 unit**, Safety Stock = **168 unit**, maka **ROP = 1.631 unit**. Artinya, begitu stok bahan kopi di sistem SaaS (Proyek 1) turun menyentuh angka setara **1.631 porsi**, sistem langsung mengirim alert *"Klik untuk Reorder ke Suplier"*.
+* **Dari porsi ke bahan baku:** kolom tambahan `rop_2d_lead_*` pada CSV mengonversi ROP porsi langsung ke kebutuhan bahan (Coffee 1.631 porsi ≈ **29,4 kg biji kopi + 97,9 L susu**) memakai `CATEGORY_BOM` — estimasi edukatif per unit menu; di SaaS Proyek 1 angka ini diganti resep bahan asli per menu.
 
 ---
 
 ### File 3: `src/03_generate_charts.py` & `dashboard/app.py`
-* `03_generate_charts.py` menghasilkan 5 gambar PNG di `outputs/charts/` (untuk ditempel langsung di PPT) serta 1 file HTML interaktif mandiri (`outputs/Dashboard_BI_Proyek2_Standalone.html`) yang bisa dibuka di browser mana saja tanpa install Python.
+* `03_generate_charts.py` menghasilkan 5 gambar PNG di `outputs/charts/` (untuk ditempel langsung di PPT) serta 1 file HTML interaktif mandiri (`outputs/Dashboard_BI_Proyek2_Standalone.html`) yang bisa dibuka di browser mana saja **tanpa install Python maupun koneksi internet** (plotly.js tertanam di file), kini lengkap dengan **tabel metrik error (MAE/RMSE/WAPE)** dan **tabel Safety Stock & Reorder Point**.
 * `dashboard/app.py` adalah aplikasi **Streamlit 2 Halaman** yang memenuhi seluruh syarat `Proyek Akhir BI 2026.pdf`:
   * **Halaman 1 (*Business Overview*):** Filter tanggal/toko/kategori, 4 KPI utama, tren harian + *7-Day Moving Average*, bar chart bulanan, perbandingan antar cabang, kategori produk, dan pola jam sibuk.
   * **Halaman 2 (*Analytics & Insights*):** Tabel perbandingan 6 model, grafik interaktif *Actual vs Forecast* Juni 2023, grafik prediksi 30 hari Juli 2023 dengan koridor 80% & 95%, tabel proyeksi per toko, tabel *Safety Stock & Reorder Point* per kategori, serta ringkasan rekomendasi bisnis.

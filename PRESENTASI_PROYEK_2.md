@@ -45,7 +45,7 @@
 * **Strategi Validasi Anti-Leakage (`02_sales_forecasting_models.py`):**
   * **Out-of-Time Holdout Split:** Train (Jan–Mei 2023, 151 hari) vs Test (Jun 2023, 30 hari).
   * **3-Fold Walk-Forward Cross-Validation** pada data latih (horizon 14 hari per fold) untuk menguji stabilitas model.
-  * Model ML menggunakan *recursive multi-step forecasting* (fitur lag 1, 2, 3, 7, 14, rolling mean/std 7 & 14 hari, serta fitur kalender & Fourier mingguan/bulanan).
+  * Model ML menggunakan *recursive multi-step forecasting* (fitur lag 1, 2, 3, 7, 14, rolling mean 7 & 14 hari + rolling std 7 hari — semuanya di-*shift(1)* anti-leakage, serta fitur kalender & Fourier mingguan/bulanan).
 * **6 Model yang Dibandingkan:**
   1. *Seasonal Naive (7d)* — Baseline mingguan
   2. *Holt-Winters Exponential Smoothing (ETS)* — Trend + seasonal aditif 7 hari
@@ -63,10 +63,10 @@
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Ridge Regression (Terbaik)** | **319.66** | **398.37** | **5.76%** | **5.93%** | **8.47%** |
 | LightGBM Regressor | 494.17 | 545.22 | 8.90% | 8.77% | 12.01% |
-| Robust Ensemble (Top-3) | 562.65 | 639.78 | 10.14% | 9.85% | 9.68% |
+| Robust Ensemble (Top-3) | 562.64 | 639.77 | 10.14% | 9.85% | 9.68% |
 | SARIMAX (Weekly) | 738.41 | 825.14 | 13.31% | 12.88% | 11.16% |
 | Seasonal Naive (7d) | 787.81 | 979.75 | 14.20% | 13.82% | 12.85% |
-| Holt-Winters (ETS) | 811.54 | 908.87 | 14.62% | 14.09% | 9.77% |
+| Holt-Winters (ETS) | 811.51 | 908.83 | 14.62% | 14.09% | 9.77% |
 
 * **Quantity Forecasting (Demand):** *Ridge Regression* juga terbaik dengan **WAPE 5.32%** (MAE **90.36 unit/hari** vs Seasonal Naive **13.08%**).
 * **Mengapa Ridge Unggul?** Data memiliki tren pertumbuhan naik yang konsisten disertai pola musiman mingguan/bulanan; Ridge mengekstrapolasi tren secara mulus tanpa batas atas (*ceiling effect*) seperti model berbasis pohon (*tree*).
@@ -105,6 +105,7 @@
    * **Tea:** Safety Stock `121 unit` → **Reorder Point `1.255 unit`** (rata-rata 566,9 unit/hari).
    * **Bakery:** Safety Stock `44 unit` → **Reorder Point `457 unit`** (rata-rata 206,4 unit/hari).
    * **Drinking Chocolate:** Safety Stock `47 unit` → **Reorder Point `322 unit`**.
+   * **Konversi ke Bahan Baku:** kolom `rop_2d_lead_*` di `category_reorder_recommendations.csv` mengonversi ROP porsi ke kebutuhan bahan memakai BOM estimasi per unit — mis. Coffee 1.631 porsi ≈ **29,4 kg biji kopi + 97,9 L susu** (di SaaS Proyek 1 diganti resep asli per menu).
 2. **Integrasi ke SaaS Proyek 1:** Angka ROP ini menjadi pemicu otomatis fitur *Alert Stok Minimum & 1-Click Reorder* ke suplier.
 3. **Penjadwalan Shift & Persiapan Dapur:** Prioritaskan *prep* bahan baku sebelum pukul **07:00** untuk mengantisipasi lonjakan transaksi pagi.
 
@@ -119,7 +120,7 @@
 ## Cara Menjalankan Dashboard Saat Presentasi
 1. **Opsi 1 — Dashboard Interaktif Lengkap (Streamlit):**
    ```powershell
-   streamlit run part2/kerjaanku_part2/dashboard/app.py
+   streamlit run dashboard/app.py
    ```
-2. **Opsi 2 — Langsung Buka di Browser (Tanpa Server):**
-   Buka file `part2/kerjaanku_part2/outputs/Dashboard_BI_Proyek2_Standalone.html` di Chrome/Edge.
+2. **Opsi 2 — Langsung Buka di Browser (Tanpa Server, Tanpa Internet):**
+   Buka file `outputs/Dashboard_BI_Proyek2_Standalone.html` di Chrome/Edge — plotly.js tertanam di dalam file (offline penuh), sudah memuat **tabel metrik MAE/RMSE/WAPE** dan **tabel Safety Stock & Reorder Point**.

@@ -5,3 +5,6 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Regenerable by src/01_data_cleaning_eda.py (23 MB) - keep out of git; small aggregated CSVs stay tracked
+data/processed/cleaned_transactions.csv
