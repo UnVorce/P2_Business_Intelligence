@@ -612,7 +612,7 @@ tr.best-row td {
   z-index: 45;
   background: #060913;
   border-top: 1px solid var(--border-azure);
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: 1fr 1fr;
 }
 
 .action-btn {

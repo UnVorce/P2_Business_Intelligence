@@ -90,11 +90,9 @@ function initControls() {
     });
     document.getElementById("page-overview").classList.toggle("active", target === "overview");
     document.getElementById("page-analytics").classList.toggle("active", target === "analytics");
-    document.getElementById("page-inventory").classList.toggle("active", target === "inventory");
     document.getElementById("sidebar-filters").style.display = target === "overview" ? "block" : "none";
     if (target === "overview") renderPage1();
-    else if (target === "analytics") renderPage2();
-    else renderPage3();
+    else renderPage2();
     setTimeout(() => {
       document.querySelectorAll(".js-plotly-plot").forEach((el) => Plotly.Plots.resize(el));
     }, 50);
@@ -197,10 +195,6 @@ function initControls() {
   };
   drawAvfChips();
 
-  // Simulator controls
-  document.getElementById("sim-lt").addEventListener("input", renderSimulator);
-  document.getElementById("sim-sl").addEventListener("change", renderSimulator);
-  document.getElementById("export-reorder-btn").addEventListener("click", exportReorderCSV);
 }
 
 function renderPage1() {
@@ -352,66 +346,6 @@ function renderSubForecast() {
   }
 }
 
-let lastSimRows = [];
-
-function renderSimulator() {
-  const lt = parseInt(document.getElementById("sim-lt").value, 10);
-  const slSel = document.getElementById("sim-sl");
-  const zVal = parseFloat(slSel.value);
-  document.getElementById("lt-val").textContent = `${lt} hari`;
-  document.getElementById("sl-val").textContent = slSel.options[slSel.selectedIndex].text;
-
-  const baseZ = 1.645;
-  const baseLtSqrt = Math.sqrt(2.0);
-  const simRows = DATA.cat_reorder.map((r) => {
-    const sigma = r.recommended_safety_stock / (baseZ * baseLtSqrt);
-    const ss = Math.ceil(zVal * sigma * Math.sqrt(lt));
-    const rop = Math.ceil(r.avg_daily_forecast_next30d * lt + ss);
-    const scale = rop / Math.max(1, r.recommended_reorder_point_2d_lead);
-
-    const bom = [];
-    if (r.rop_2d_lead_biji_kopi_gr !== "") bom.push(`${((r.rop_2d_lead_biji_kopi_gr * scale) / 1000).toFixed(1)} kg kopi`);
-    if (r.rop_2d_lead_susu_ml !== "") bom.push(`${((r.rop_2d_lead_susu_ml * scale) / 1000).toFixed(1)} L susu`);
-    if (r.rop_2d_lead_teh_sedeng_gr !== "") bom.push(`${((r.rop_2d_lead_teh_sedeng_gr * scale) / 1000).toFixed(1)} kg teh`);
-    if (r.rop_2d_lead_kue_pastry_pcs !== "") bom.push(`${Math.ceil(r.rop_2d_lead_kue_pastry_pcs * scale)} pcs pastry`);
-    if (r.rop_2d_lead_bubuk_coklat_gr !== "") bom.push(`${((r.rop_2d_lead_bubuk_coklat_gr * scale) / 1000).toFixed(1)} kg coklat`);
-    if (r.rop_2d_lead_sirup_perisa_ml !== "") bom.push(`${((r.rop_2d_lead_sirup_perisa_ml * scale) / 1000).toFixed(1)} L sirup`);
-
-    return {
-      Kategori: r.product_category,
-      ForecastHarian: `${Number(r.avg_daily_forecast_next30d).toFixed(1)} unit`,
-      SafetyStock: ss,
-      ReorderPoint: rop,
-      BomNote: bom.length ? bom.join(" + ") : "-",
-    };
-  });
-  lastSimRows = simRows;
-
-  renderTable("sim-table-wrap", [
-    { key: "Kategori", label: "Kategori" },
-    { key: "ForecastHarian", label: "Forecast Harian" },
-    { key: "SafetyStock", label: "Safety Stock Simulasi" },
-    { key: "ReorderPoint", label: "Reorder Point (Porsi)" },
-    { key: "BomNote", label: "Estimasi Bahan Baku (BOM)" },
-  ], simRows);
-}
-
-function exportReorderCSV() {
-  if (!lastSimRows.length) return;
-  const lt = document.getElementById("sim-lt").value;
-  const header = "Kategori,Forecast_Harian,Safety_Stock,Reorder_Point_Porsi,Estimasi_Bahan_Baku_BOM\n";
-  const body = lastSimRows
-    .map((r) => `"${r.Kategori}","${r.ForecastHarian}",${r.SafetyStock},${r.ReorderPoint},"${r.BomNote}"`)
-    .join("\n");
-  const blob = new Blob([header + body], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `reorder_plan_lt${lt}d.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 function renderPage2() {
   const best = DATA.metrics_rev[0];
   const next30Rev = DATA.future_rev.reduce((s, r) => s + r.forecast, 0);
@@ -442,37 +376,12 @@ function renderPage2() {
   ], cyberLayout("Prediksi Revenue 30 Hari Ke Depan (Juli 2023) — 80% & 95% Prediction Interval", "Tanggal", "Revenue ($)"), PLOT_CFG);
 
   renderSubForecast();
-}
-
-function renderPage3() {
-  const best = DATA.metrics_rev[0];
-  const next30Rev = DATA.future_rev.reduce((s, r) => s + r.forecast, 0);
-  const last30Rev = DATA.test_comp.reduce((s, r) => s + r.actual, 0);
-  const growth = ((next30Rev - last30Rev) / last30Rev) * 100;
-
-  renderTable("store-summary-table", [
-    { key: "store_location", label: "Lokasi" },
-    { key: "best_model", label: "Model" },
-    { key: "test_WAPE_pct", label: "WAPE", fmt: (v) => `${v}%` },
-    { key: "avg_daily_forecast_next30d", label: "Avg/Hari", fmt: (v) => fmtUSD(v) },
-    { key: "total_forecast_30d", label: "Total 30d", fmt: (v) => fmtUSD(v) },
-  ], DATA.store_sum);
-
-  renderTable("cat-reorder-table", [
-    { key: "product_category", label: "Kategori" },
-    { key: "test_WAPE_pct", label: "WAPE", fmt: (v) => `${v}%` },
-    { key: "avg_daily_forecast_next30d", label: "Avg/Hari" },
-    { key: "recommended_safety_stock", label: "Safety Stock" },
-    { key: "recommended_reorder_point_2d_lead", label: "ROP (2d)" },
-  ], DATA.cat_reorder);
-
-  renderSimulator();
 
   document.getElementById("insights-box").innerHTML = `
     <h3>✦ Insight Utama &amp; Rekomendasi Keputusan Bisnis</h3>
     <b>1. Tren Pertumbuhan Konsisten:</b> Revenue harian meningkat kuat dari Januari hingga Juni 2023 dan diproyeksikan mencapai <b>${fmtUSD(next30Rev)}</b> pada Juli 2023 (<b>+${growth.toFixed(1)}%</b> vs Juni).<br>
     <b>2. Model Robust:</b> <b>${best.Model}</b> mencapai stabilitas terbaik (CV-WAPE <b>${best.CV_WAPE_pct.toFixed(2)}%</b>, Test WAPE <b>${best.WAPE_pct.toFixed(2)}%</b>, MAE <b>${fmtUSD(best.MAE)}/hari</b>), jauh mengungguli baseline <i>Seasonal Naive</i>.<br>
-    <b>3. Strategi Stok &amp; Reorder:</b> Gunakan <i>What-If Simulator</i> di atas untuk menentukan ambang batas pesan ulang ke suplier (beserta konversi bahan baku BOM: kg kopi, liter susu, dll.) dan unduh CSV-nya untuk operasional dapur di Proyek 1 (HPPin).<br>
+    <b>3. Strategi Stok &amp; Reorder:</b> Proyeksi permintaan Juli sebesar <b>${fmtInt(next30Qty)} unit</b> (Coffee ~732/hari, Tea ~567/hari, Bakery ~206/hari) menjadi acuan ambang batas pesan ulang otomatis di Proyek 1 (HPPin).<br>
     <b>4. Optimalisasi Shift Karyawan:</b> Heatmap menunjukkan jam sibuk utama terjadi pada pagi hari (<b>07:00–10:00</b>), sehingga penjadwalan barista dan <i>prep</i> bahan baku harus diprioritaskan sebelum pukul 07:00.
   `;
 }

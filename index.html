@@ -48,11 +48,7 @@
           </button>
           <button class="nav-item" data-page="analytics">
             <i data-lucide="trending-up"></i>
-            <span>02 // Forecasting &amp; Model</span>
-          </button>
-          <button class="nav-item" data-page="inventory">
-            <i data-lucide="package-check"></i>
-            <span>03 // Inventory &amp; Reorder</span>
+            <span>02 // Analytics &amp; Insights</span>
           </button>
         </nav>
 
@@ -140,12 +136,12 @@
           </div>
         </section>
 
-        <!-- PAGE 2: FORECASTING & MODEL EVAL -->
+        <!-- PAGE 2: ANALYTICS & INSIGHTS -->
         <section id="page-analytics" class="page">
           <div class="hero-card">
-            <div class="hero-tag">[ SYSTEM WINDOW // PAGE 02 — FORECASTING &amp; MODEL EVALUATION ]</div>
-            <h1>Sales Forecasting &amp; Model Validation</h1>
-            <p>Evaluasi 6 model (Out-of-Time Juni 2023 &amp; 3-Fold Walk-Forward CV) serta proyeksi 30 hari ke depan (Juli 2023).</p>
+            <div class="hero-tag">[ SYSTEM WINDOW // PAGE 02 — ANALYTICS &amp; INSIGHTS ]</div>
+            <h1>Sales Forecasting &amp; Business Insights</h1>
+            <p>Evaluasi 6 model (Out-of-Time Juni 2023 &amp; 3-Fold Walk-Forward CV), proyeksi 30 hari ke depan (Juli 2023), serta rekomendasi bisnis.</p>
           </div>
 
           <div class="kpi-grid" id="p2-kpis"></div>
@@ -187,62 +183,6 @@
             </div>
             <div id="chart-subseries" class="chart-box-sm"></div>
           </div>
-        </section>
-
-        <!-- PAGE 3: INVENTORY & REORDER PLAN -->
-        <section id="page-inventory" class="page">
-          <div class="hero-card">
-            <div class="hero-tag">[ SYSTEM WINDOW // PAGE 03 — INVENTORY &amp; ACTION PLAN ]</div>
-            <h1>Inventory Reorder Plan &amp; BOM Simulator</h1>
-            <p>Konversi hasil forecast menjadi Safety Stock, Reorder Point (porsi &amp; bahan baku BOM), serta ekspor daftar belanja untuk integrasi dengan HPPin (Proyek 1).</p>
-          </div>
-
-          <div class="grid-2">
-            <div class="card">
-              <h3>Ringkasan Forecast per Lokasi Toko</h3>
-              <p class="caption">Metrik dalam <b>USD (revenue)</b> — bukan unit fisik, lihat kolom
-                <code>metric_unit</code>.</p>
-              <div class="table-wrap" id="store-summary-table"></div>
-            </div>
-            <div class="card">
-              <h3>Rekomendasi Safety Stock &amp; Reorder Point (Baseline 2 Hari)</h3>
-              <p class="caption">Kolom <code>rop_2d_lead_*</code> = konversi ROP porsi ke kebutuhan bahan baku (BOM).
-              </p>
-              <div class="table-wrap" id="cat-reorder-table"></div>
-            </div>
-          </div>
-
-          <div class="card simulator-card">
-            <div class="card-header">
-              <div>
-                <h3>✦ What-If Inventory &amp; BOM Simulator</h3>
-                <p class="caption">Geser asumsi Lead Time suplier &amp; Service Level untuk menghitung ulang Safety
-                  Stock, Reorder Point, dan kebutuhan bahan baku secara real-time.</p>
-              </div>
-              <button id="export-reorder-btn" class="action-btn">
-                <i data-lucide="download"></i>
-                <span>Export Reorder (.csv)</span>
-              </button>
-            </div>
-            <div class="sim-controls">
-              <div class="sim-control">
-                <div class="sim-label">Lead Time Pengiriman Suplier: <span id="lt-val" class="mono-accent">2 hari</span>
-                </div>
-                <input type="range" id="sim-lt" min="1" max="7" step="1" value="2" class="cp-slider" />
-              </div>
-              <div class="sim-control">
-                <div class="sim-label">Target Service Level (Anti-Stockout): <span id="sl-val" class="mono-accent">95%
-                    (z = 1.65)</span></div>
-                <select id="sim-sl" class="cp-input">
-                  <option value="1.2816">90% (z = 1.28)</option>
-                  <option value="1.6449" selected>95% (z = 1.65)</option>
-                  <option value="2.0537">98% (z = 2.05)</option>
-                  <option value="2.3263">99% (z = 2.33)</option>
-                </select>
-              </div>
-            </div>
-            <div class="table-wrap" id="sim-table-wrap"></div>
-          </div>
 
           <div class="insight-box" id="insights-box"></div>
         </section>
@@ -255,10 +195,7 @@
         <i data-lucide="layout-dashboard"></i><span>Overview</span>
       </button>
       <button class="mobile-nav-btn" data-page="analytics">
-        <i data-lucide="trending-up"></i><span>Forecast</span>
-      </button>
-      <button class="mobile-nav-btn" data-page="inventory">
-        <i data-lucide="package-check"></i><span>Reorder</span>
+        <i data-lucide="trending-up"></i><span>Analytics</span>
       </button>
     </nav>
   </div>
